@@ -3,13 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>walk ins</title>
   <style>
-    html, body { height: 100%; margin: 0; }
+    /* Paper ramp (hue and tint) */
+    :root {
+      --paper-50: oklch(0.955 0.0292 311);
+      --paper-100: oklch(0.923 0.0438 311);
+      --paper-200: oklch(0.863 0.0511 311);
+      --paper-300: oklch(0.76 0.0511 311);
+      --paper-400: oklch(0.7 0.0511 311);
+      --paper-500: oklch(0.62 0.0511 311);
+      --paper-600: oklch(0.5 0.0511 311);
+      --paper-700: oklch(0.445 0.0438 311);
+      --paper-800: oklch(0.33 0.0438 311);
+      --paper-900: oklch(0.26 0.0511 311);
+      --paper-950: oklch(0.2 0.0584 311);
+    }
+
+    /* Paper, light */
+    :root {
+      --color-bg: var(--paper-100);
+      --color-surface: var(--paper-50);
+      --color-surface-muted: var(--paper-100);
+      --color-text: var(--paper-950);
+      --paper-speck: var(--paper-500);
+      --paper-shine: #ffffff;
+      --paper-gloss: 0.01;
+      --paper-grain: 0.08;
+      --paper-grain-size: 96px;
+      --paper-mottle: 0.1;
+      --paper-mottle-size: 720px;
+      --paper-porosity: 0.2;
+      --ink-bleed: 1.1px;
+
+      /* Texture tiles and sheen, from reccos tokens.css */
+      --paper-grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      --paper-mottle-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.005' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+      --paper-sheen-angle: 160deg;
+      --paper-sheen-glow-end: 40%;
+      --paper-sheen-band-start: 62%;
+      --paper-sheen-band-peak: 80%;
+    }
+
+    /* Dark mode: only what differs from light */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg: var(--paper-950);
+        --color-surface: var(--paper-950);
+        --color-surface-muted: var(--paper-900);
+        --color-text: var(--paper-50);
+        --paper-speck: #000000;
+        --paper-shine: var(--paper-50);
+        --paper-gloss: 0.15;
+        --paper-grain: 0.01;
+        --paper-grain-size: 144px;
+        --paper-mottle: 0.15;
+        --paper-mottle-size: 740px;
+        --paper-porosity: 0.05;
+        --ink-bleed: 0.5px;
+      }
+    }
+
+    /* Paper material (from paper/paper.css), applied to the whole page */
+    html { height: 100%; background: var(--color-bg); }
     body {
-      display: grid; place-items: center;
+      --shine: color-mix(in srgb, var(--paper-shine) calc(var(--paper-gloss) * 100%), transparent);
+      --shine-soft: color-mix(in srgb, var(--paper-shine) calc(var(--paper-gloss) * 40%), transparent);
+      position: relative;
+      isolation: isolate;
+      min-height: 100%;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background-color: var(--color-bg);
+      background-image: linear-gradient(
+        var(--paper-sheen-angle),
+        var(--shine) 0%,
+        transparent var(--paper-sheen-glow-end),
+        transparent var(--paper-sheen-band-start),
+        var(--shine-soft) var(--paper-sheen-band-peak),
+        transparent 100%
+      );
+      color: var(--color-text);
+      text-shadow: 0 0 calc(var(--paper-porosity) * var(--ink-bleed)) currentColor;
       font: 500 clamp(2rem, 8vw, 5rem)/1.1 ui-sans-serif, system-ui, sans-serif;
-      background: #fafaf9; color: #1c1917;
+    }
+    body::before,
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--paper-speck);
+      mask-repeat: repeat;
+    }
+    body::before {
+      mask-image: var(--paper-mottle-tile);
+      mask-size: var(--paper-mottle-size);
+      opacity: var(--paper-mottle);
+    }
+    body::after {
+      mask-image: var(--paper-grain-tile);
+      mask-size: var(--paper-grain-size);
+      opacity: var(--paper-grain);
     }
   </style>
 </head>
